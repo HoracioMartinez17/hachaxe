@@ -1,0 +1,497 @@
+/* =========================================================
+   HACHAXE · ESTILO REBELDE (capa sobre styles.css)
+   Paso 4 · Propuesta de portada y menú
+   ========================================================= */
+
+@font-face {
+  font-family: "Anton";
+  src: url("assets/fonts/Anton/anton-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Mono";
+  src: url("assets/fonts/SpaceMono/space-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Mono";
+  src: url("assets/fonts/SpaceMono/space-mono-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --hx-red: #e3001b;
+  --hx-red-dark: #9e0012;
+  --hx-black: #0a0a0a;
+  --hx-bone: #efe9df;
+  --hx-steel: #8d8d8d;
+  --hx-display: "Anton", "Impact", "Arial Narrow", sans-serif;
+  --hx-mono: "Space Mono", ui-monospace, "Courier New", monospace;
+  /* grano tipo fotocopia */
+  --hx-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- MENÚ ---------- */
+nav {
+  background: var(--hx-black);
+  border-bottom: 3px solid var(--hx-red);
+  backdrop-filter: none;
+}
+
+nav .nav__links a {
+  font-family: var(--hx-display);
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hx-bone);
+  position: relative;
+}
+
+nav .nav__links a::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 2px;
+  height: 0.45em;
+  background: var(--hx-red);
+  transform: scaleX(0) skewX(-18deg);
+  transform-origin: left;
+  transition: transform 0.2s ease;
+  z-index: -1;
+}
+
+nav .nav__links a:hover::after,
+nav .nav__links a:focus-visible::after {
+  transform: scaleX(1) skewX(-18deg);
+}
+
+nav .logo-text {
+  font-family: var(--hx-display);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- PORTADA ---------- */
+.header {
+  isolation: isolate;
+  min-height: 100svh;
+  padding-top: 5rem;
+  background:
+    linear-gradient(100deg, rgba(10, 10, 10, 0.97) 0%, rgba(10, 10, 10, 0.88) 42%, rgba(10, 10, 10, 0.55) 100%),
+    url("assets/hachas/hachaz-5.webp") center / cover no-repeat,
+    var(--hx-black);
+}
+
+/* grano + corte diagonal rojo */
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--hx-grain);
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.header::after {
+  content: "";
+  position: absolute;
+  right: -10%;
+  bottom: -2px;
+  width: 75%;
+  height: 34%;
+  background: var(--hx-red);
+  clip-path: polygon(18% 100%, 100% 0, 100% 100%);
+  opacity: 0.9;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.header .header__particles {
+  display: none;
+}
+
+.header .header__container {
+  align-items: center;
+}
+
+.header .header__content {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.header .header__content h1 {
+  font-family: var(--hx-display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5.6vw, 5.4rem);
+  line-height: 1.02;
+  letter-spacing: 0.005em;
+  text-align: left;
+  color: var(--hx-bone);
+  margin-bottom: 1.75rem;
+  text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* palabra destacada = cinta roja pegada */
+.header .header__content h1 span {
+  -webkit-text-fill-color: currentColor;
+  background: var(--hx-red);
+  color: var(--hx-black);
+  text-shadow: none;
+  padding: 0.04em 0.14em 0;
+  margin: 0.06em 0.04em;
+  transform: rotate(-2.5deg);
+  box-shadow: 6px 6px 0 var(--hx-black);
+}
+
+.header .header__content h1 span::after {
+  display: none;
+}
+
+.header .header__content .section__description {
+  font-family: var(--hx-mono);
+  font-size: clamp(0.88rem, 1.2vw, 1rem);
+  line-height: 1.6;
+  letter-spacing: -0.02em;
+  max-width: 38rem;
+  text-align: left;
+  color: #cfcac2;
+  border-left: 4px solid var(--hx-red);
+  padding-left: 1rem;
+  margin-bottom: 2.25rem;
+}
+
+/* botón tipo bloque con sombra dura */
+.header .header__btns a {
+  font-family: var(--hx-display);
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--hx-red);
+  border: 3px solid var(--hx-black);
+  border-radius: 0;
+  padding: 0.85rem 1.6rem;
+  box-shadow: 7px 7px 0 var(--hx-bone);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.header .header__btns a:hover,
+.header .header__btns a:focus-visible {
+  transform: translate(3px, 3px) !important;
+  box-shadow: 4px 4px 0 var(--hx-bone);
+}
+
+.header .header__btns a:active {
+  transform: translate(7px, 7px) !important;
+  box-shadow: 0 0 0 var(--hx-bone);
+}
+
+/* logo como sello */
+.header .header__image::before,
+.header .header__image::after {
+  display: none;
+}
+
+.header .header__image figure {
+  max-width: 380px;
+  transform: rotate(6deg);
+}
+
+.header .header__image img {
+  border-radius: 50%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: var(--hx-bone);
+  padding: 2.25rem;
+  border: 6px solid var(--hx-black);
+  box-shadow: 0 0 0 6px var(--hx-red), 14px 14px 0 6px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- CINTA ANIMADA ---------- */
+.hx-tape {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  margin: -2.2rem -2% 0;
+  padding: 0.75rem 0;
+  background: var(--hx-black);
+  border-top: 3px solid var(--hx-red);
+  border-bottom: 3px solid var(--hx-red);
+  transform: rotate(-2deg);
+}
+
+.hx-tape__track {
+  display: flex;
+  width: max-content;
+  animation: hx-tape 28s linear infinite;
+}
+
+.hx-tape__track span {
+  font-family: var(--hx-display);
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hx-bone);
+  white-space: nowrap;
+  padding-right: 1.5rem;
+}
+
+.hx-tape__track span b {
+  color: var(--hx-red);
+  font-weight: 400;
+  padding-left: 1.5rem;
+}
+
+@keyframes hx-tape {
+  to { transform: translateX(-50%); }
+}
+
+.hx-tape.is-paused .hx-tape__track { animation-play-state: paused; }
+
+.hx-tape__toggle {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: 4%;
+  transform: translateY(-50%);
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 2px solid var(--hx-bone);
+  background: var(--hx-red);
+  color: var(--hx-bone);
+  font: 700 0.85rem/1 var(--hx-mono);
+  cursor: pointer;
+}
+
+.hx-tape__toggle:focus-visible { outline: 3px solid var(--hx-bone); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hx-tape__track { animation: none; }
+  .hx-tape__toggle { display: none; }
+}
+
+/* ---------- MÓVIL ---------- */
+@media (max-width: 900px) {
+  .header {
+    background:
+      linear-gradient(180deg, rgba(10, 10, 10, 0.92) 0%, rgba(10, 10, 10, 0.8) 60%, rgba(10, 10, 10, 0.95) 100%),
+      url("assets/hachas/hachaz-5.webp") center / cover no-repeat,
+      var(--hx-black);
+  }
+  .header::after {
+    width: 120%;
+    height: 18%;
+  }
+  .header .header__image figure {
+    max-width: 210px;
+    margin-top: 1rem;
+  }
+  .header .header__image img {
+    padding: 1.4rem;
+  }
+}
+
+/* =========================================================
+   RESTO DE SECCIONES
+   ========================================================= */
+body {
+  background-color: var(--hx-black);
+  background-image: var(--hx-grain);
+  background-blend-mode: soft-light;
+}
+
+/* Titulares de sección */
+.section__header {
+  font-family: var(--hx-display);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 5.2vw, 4.4rem);
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  color: var(--hx-bone);
+  text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.6);
+}
+
+.section__header span {
+  -webkit-text-fill-color: currentColor;
+  display: inline-block;
+  background: var(--hx-red);
+  color: var(--hx-black);
+  text-shadow: none;
+  padding: 0.04em 0.14em 0;
+  margin: 0.06em 0.04em;
+  transform: rotate(-2deg);
+  box-shadow: 5px 5px 0 var(--hx-black);
+}
+
+.section__header span::after {
+  display: none;
+}
+
+.section__description {
+  font-family: var(--hx-mono);
+  font-size: clamp(0.9rem, 1.2vw, 1.02rem);
+  line-height: 1.7;
+  letter-spacing: -0.02em;
+  color: #cfcac2;
+}
+
+.section__description span {
+  color: var(--hx-red);
+  font-weight: 700;
+}
+
+/* Tarjetas: bloques con borde y sombra dura */
+.discover__grid.gradient__box,
+.discover__grid {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.discover__card,
+.build__card,
+.client__card,
+.commitment__list li > div {
+  background: #141414;
+  border: 2px solid rgba(239, 233, 223, 0.85);
+  border-radius: 0;
+  box-shadow: 8px 8px 0 var(--hx-red);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.discover__card::before,
+.build__card::before,
+.client__card::before,
+.commitment__list li > div::before,
+.discover__card::after,
+.build__card::after {
+  display: none;
+}
+
+.discover__card:hover,
+.build__card:hover,
+.commitment__list li > div:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 11px 11px 0 var(--hx-red);
+}
+
+.discover__card h4,
+.build__card h4,
+.client__card h4 {
+  font-family: var(--hx-display);
+  font-weight: 400;
+  font-size: 1.45rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--hx-bone);
+}
+
+.discover__card p,
+.build__card p,
+.client__card p,
+.commitment__list li p {
+  font-family: var(--hx-mono);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  letter-spacing: -0.02em;
+  color: #bdb8b0;
+}
+
+/* Iconos como sellos cuadrados */
+.discover__card span,
+.build__card span,
+.commitment__list li span {
+  border-radius: 0;
+  background: var(--hx-red);
+  color: var(--hx-black);
+  border: 2px solid var(--hx-black);
+  box-shadow: 4px 4px 0 var(--hx-bone);
+  transform: rotate(-4deg);
+}
+
+/* Sobre nosotros: foto con marco */
+.commitment__image img {
+  border: 3px solid var(--hx-bone);
+  box-shadow: 12px 12px 0 var(--hx-red);
+  filter: grayscale(0.25) contrast(1.15);
+}
+
+/* Reseñas */
+.client__card .reseñas__content span {
+  color: var(--hx-red);
+}
+
+.client__image img {
+  filter: drop-shadow(10px 10px 0 var(--hx-red));
+}
+
+/* Llamada final: bloque rojo con franjas */
+.getstarted__container {
+  border-radius: 0;
+  border: 3px solid var(--hx-black);
+  box-shadow: 12px 12px 0 var(--hx-bone);
+  background:
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.12) 0 14px, transparent 14px 28px),
+    var(--hx-red);
+}
+
+.getstarted__container .section__header {
+  color: var(--hx-black);
+  text-shadow: 3px 3px 0 rgba(255, 255, 255, 0.25);
+}
+
+.getstarted__container .section__description {
+  color: #fff;
+  font-weight: 700;
+}
+
+.getstarted__container .btn,
+.getstarted__container .btn:hover {
+  border-radius: 0;
+  background: var(--hx-black) !important;
+  border: 3px solid var(--hx-black);
+  box-shadow: 6px 6px 0 var(--hx-bone);
+}
+
+.getstarted__container .btn a {
+  font-family: var(--hx-display);
+  font-size: 1.3rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--hx-bone);
+}
+
+/* Pie */
+.footer {
+  background: var(--hx-black);
+  border-top: 4px solid var(--hx-red);
+}
+
+.footer-list-title {
+  font-family: var(--hx-display);
+  font-weight: 400;
+  font-size: 1.5rem;
+  letter-spacing: 0.05em;
+  color: var(--hx-bone);
+}
+
+.footer .contact-link,
+.footer .footer-link,
+.footer .section-text {
+  font-family: var(--hx-mono);
+  font-size: 0.9rem;
+}
+
+/* Galería: filtros con la tipografía nueva */
+.hx-gallery__filter {
+  font-family: var(--hx-display);
+  font-weight: 400;
+  font-size: 1rem;
+}
