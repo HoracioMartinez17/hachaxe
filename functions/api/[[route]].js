@@ -122,9 +122,9 @@ function gh(env) {
   return { call, branch };
 }
 
-async function getContent(env) {
+async function getContent(env, ref) {
   const { call, branch } = gh(env);
-  const file = await call(`/contents/${CONTENT_PATH}?ref=${encodeURIComponent(branch)}`);
+  const file = await call(`/contents/${CONTENT_PATH}?ref=${encodeURIComponent(ref || branch)}`);
   return { sha: file.sha, content: JSON.parse(base64ToUtf8(file.content)) };
 }
 
@@ -148,10 +148,13 @@ async function saveContent(env, body, user) {
   const error = validateContent(body.content);
   if (error) return json({ error }, 400);
 
-  const current = await getContent(env);
-  if (body.baseSha && body.baseSha !== current.sha) {
-    return json({ error: "El contenido cambió desde que abriste el panel. Recarga la página y vuelve a hacer tus cambios." }, 409);
-  }
+  const CONFLICT = "El contenido cambió desde que abriste el panel. Recarga la página y vuelve a hacer tus cambios.";
+
+  // Fijar el commit actual y comprobar el contenido en ese mismo commit
+  const ref = await call(`/git/ref/heads/${encodeURIComponent(branch)}`);
+  const headSha = ref.object.sha;
+  const current = await getContent(env, headSha);
+  if (!body.baseSha || body.baseSha !== current.sha) return json({ error: CONFLICT }, 409);
 
   const text = JSON.stringify(body.content, null, 2) + "\n";
   const used = new Set(text.match(/assets\/uploads\/[\w\-.]+/g) || []);
@@ -159,8 +162,7 @@ async function saveContent(env, body, user) {
     (u) => u && /^assets\/uploads\/[\w\-.]+$/.test(u.path) && /^[0-9a-f]{40}$/.test(u.sha) && used.has(u.path)
   );
 
-  const ref = await call(`/git/ref/heads/${encodeURIComponent(branch)}`);
-  const parent = await call(`/git/commits/${ref.object.sha}`);
+  const parent = await call(`/git/commits/${headSha}`);
   const tree = await call(`/git/trees`, {
     method: "POST",
     body: JSON.stringify({
@@ -176,14 +178,20 @@ async function saveContent(env, body, user) {
     body: JSON.stringify({
       message: `Contenido actualizado desde el panel (${user})`,
       tree: tree.sha,
-      parents: [ref.object.sha],
+      parents: [headSha],
     }),
   });
-  await call(`/git/refs/heads/${encodeURIComponent(branch)}`, {
-    method: "PATCH",
-    body: JSON.stringify({ sha: commit.sha }),
-  });
-  const updated = await getContent(env);
+  try {
+    // Sin force: si otro guardado movió la rama mientras tanto, GitHub lo rechaza
+    await call(`/git/refs/heads/${encodeURIComponent(branch)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ sha: commit.sha, force: false }),
+    });
+  } catch (err) {
+    if (/GitHub 422/.test(err.message)) return json({ error: CONFLICT }, 409);
+    throw err;
+  }
+  const updated = await getContent(env, commit.sha);
   return json({ ok: true, sha: updated.sha, commit: commit.sha });
 }
 
@@ -203,7 +211,8 @@ async function upload(env, request) {
     .replace(/^-+|-+$/g, "")
     .slice(0, 40) || "archivo";
   const stamp = new Date().toISOString().replace(/\D/g, "").slice(0, 14);
-  const path = `assets/uploads/${stamp}-${base}.${ext}`;
+  const rand = [...crypto.getRandomValues(new Uint8Array(3))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const path = `assets/uploads/${stamp}-${rand}-${base}.${ext}`;
 
   const bytes = new Uint8Array(await file.arrayBuffer());
   const { call } = gh(env);
@@ -212,6 +221,32 @@ async function upload(env, request) {
     body: JSON.stringify({ content: bytesToBase64(bytes), encoding: "base64" }),
   });
   return json({ ok: true, path, sha: blob.sha, type: file.type.startsWith("video/") ? "video" : "image" });
+}
+
+// ---------- límite de intentos de login ----------
+// Guarda los fallos por IP en la caché de Cloudflare (por centro de datos).
+const MAX_FAILS = 8;
+const LOCK_SECONDS = 15 * 60;
+
+function failKey(request) {
+  const ip = request.headers.get("cf-connecting-ip") || "local";
+  return new Request(`https://hachaxe-login-limit.internal/${encodeURIComponent(ip)}`);
+}
+
+async function getFails(request) {
+  if (typeof caches === "undefined") return 0;
+  const hit = await caches.default.match(failKey(request));
+  return hit ? Number(await hit.text()) || 0 : 0;
+}
+
+async function setFails(request, count) {
+  if (typeof caches === "undefined") return;
+  const key = failKey(request);
+  if (count <= 0) return caches.default.delete(key);
+  await caches.default.put(
+    key,
+    new Response(String(count), { headers: { "cache-control": `max-age=${LOCK_SECONDS}` } })
+  );
 }
 
 // ---------- router ----------
@@ -230,14 +265,20 @@ export async function onRequest({ request, env, params }) {
 
   try {
     if (route === "login" && method === "POST") {
+      const fails = await getFails(request);
+      if (fails >= MAX_FAILS) {
+        return json({ error: "Demasiados intentos fallidos. Espera 15 minutos y vuelve a probar." }, 429);
+      }
       const { user, password } = await request.json().catch(() => ({}));
       const ok =
         (await safeEqual(user || "", env.ADMIN_USER, env.SESSION_SECRET)) &
         (await safeEqual(password || "", env.ADMIN_PASSWORD, env.SESSION_SECRET));
       if (!ok) {
+        await setFails(request, fails + 1);
         await new Promise((r) => setTimeout(r, 1000));
         return json({ error: "Usuario o contraseña incorrectos." }, 401);
       }
+      if (fails) await setFails(request, 0);
       return json({ ok: true }, 200, { "set-cookie": sessionCookie(await makeSession(env, env.ADMIN_USER), SESSION_DAYS * 86400) });
     }
 

@@ -141,6 +141,7 @@
   let baseSha = null;
   let dirty = false;
   let saving = false;
+  let editVersion = 0; // sube con cada cambio, para saber si hubo cambios durante un guardado
   const pendingUploads = new Map(); // path -> { sha, previewUrl }
 
   // ---------- API ----------
@@ -160,6 +161,7 @@
   }
   function markDirty() {
     dirty = true;
+    editVersion++;
     $("#save").disabled = saving;
     setStatus("Cambios sin guardar", "dirty");
   }
@@ -306,7 +308,11 @@
   // ---------- render ----------
   function renderSection(spec) {
     const card = h("section", { class: "card section", id: "s-" + spec.key });
-    const rerender = () => card.replaceWith(renderSection(spec));
+    // Busca siempre la sección montada (las subidas pueden terminar después de otro render)
+    const rerender = () => {
+      const mounted = document.getElementById("s-" + spec.key);
+      if (mounted) mounted.replaceWith(renderSection(spec));
+    };
     card.append(h("h2", {}, spec.title));
     if (spec.tip) card.append(h("p", { class: "muted" }, spec.tip));
 
@@ -371,21 +377,28 @@
     saving = true;
     $("#save").disabled = true;
     setStatus("Guardando…");
+    const savedVersion = editVersion;
+    const uploads = [...pendingUploads].map(([path, u]) => ({ path, sha: u.sha }));
+    const body = JSON.stringify({ content, baseSha, uploads });
     try {
-      const uploads = [...pendingUploads].map(([path, u]) => ({ path, sha: u.sha }));
       const res = await api("content", {
         method: "PUT",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ content, baseSha, uploads }),
+        body,
       });
       baseSha = res.sha;
-      dirty = false;
-      setStatus("Guardado. La web se actualiza en 1 o 2 minutos.", "ok");
+      uploads.forEach((u) => pendingUploads.has(u.path) && (pendingUploads.get(u.path).saved = true));
+      if (editVersion === savedVersion) {
+        dirty = false;
+        setStatus("Guardado. La web se actualiza en 1 o 2 minutos.", "ok");
+      } else {
+        setStatus("Guardado, pero hiciste más cambios mientras tanto. Vuelve a guardar.", "dirty");
+      }
     } catch (err) {
       setStatus(err.message, "error");
-      $("#save").disabled = false;
     } finally {
       saving = false;
+      $("#save").disabled = !dirty;
     }
   }
 
@@ -413,7 +426,12 @@
   $("#save").addEventListener("click", save);
   $("#logout").addEventListener("click", async () => {
     if (dirty && !confirm("Tienes cambios sin guardar. ¿Salir igualmente?")) return;
-    await api("logout", { method: "POST" }).catch(() => {});
+    try {
+      await api("logout", { method: "POST" });
+    } catch (err) {
+      setStatus("No se pudo cerrar la sesión: " + err.message + ". Inténtalo otra vez.", "error");
+      return;
+    }
     dirty = false;
     showLogin();
   });
