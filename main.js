@@ -5,6 +5,11 @@ gsap.registerPlugin(ScrollTrigger, TextPlugin, ScrollToPlugin);
 
 // ===== CONFIGURACIÓN INICIAL =====
 document.addEventListener("DOMContentLoaded", function () {
+  // Esperar a que content.js pinte el contenido editable antes de animar
+  Promise.resolve(window.siteContentReady).finally(initSite);
+});
+
+function initSite() {
   // ===== PREVENIR SCROLLS CONFLICTIVOS =====
   // Cancelar cualquier scroll automático del navegador
   window.addEventListener("beforeunload", () => {
@@ -25,7 +30,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (typeof Swiper !== "undefined") {
     initSwiper();
   }
-});
+}
 
 // ===== PRELOADER ANTI-FOUC MEJORADO =====
 function initPreloader() {
@@ -614,7 +619,22 @@ function initModernGallery() {
 
   // 🔥 GENERADOR AUTOMÁTICO PARA MEDIOS MIXTOS
   const galleryMedia = {};
-  Object.entries(mediaConfig).forEach(([category, config]) => {
+  const editableGallery = window.siteContent && window.siteContent.galeria;
+  if (Array.isArray(editableGallery)) {
+    // Galería editable desde content/site.json
+    editableGallery.forEach((item) => {
+      const category = item.categoria || "ambiente";
+      (galleryMedia[category] = galleryMedia[category] || []).push({
+        src: item.src,
+        alt: item.alt || "",
+        type: item.tipo === "video" ? "video" : "image",
+        poster: item.poster || null,
+        category: category,
+        loading: "lazy",
+        sizes: "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
+      });
+    });
+  } else Object.entries(mediaConfig).forEach(([category, config]) => {
     galleryMedia[category] = config.media.map((media) => ({
       src: config.basePath + media.file,
       alt: media.alt,
@@ -740,6 +760,14 @@ function initModernGallery() {
     lazyLoadVisibleMedia();
   }
 
+  function escAttr(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
   function createSlide(media, index) {
     const slide = document.createElement("div");
     slide.className = "carousel-slide";
@@ -752,7 +780,7 @@ function initModernGallery() {
       const posterSrc = media.poster || media.src.replace(".mp4", "-poster.jpg");
 
       slide.innerHTML = `
-        <video data-src="${media.src}" data-poster="${posterSrc}" class="lazy-video" preload="metadata" muted loop>
+        <video data-src="${escAttr(media.src)}" data-poster="${escAttr(posterSrc)}" class="lazy-video" preload="metadata" muted loop>
           Tu navegador no soporta videos.
         </video>
         <div class="video-play-icon">
@@ -774,7 +802,7 @@ function initModernGallery() {
         <div class="image-placeholder">
           <i class="ri-image-line"></i>
         </div>
-        <img data-src="${media.src}" alt="${media.alt}" class="lazy-image">
+        <img data-src="${escAttr(media.src)}" alt="${escAttr(media.alt)}" class="lazy-image">
         <div class="image-overlay">
           <div class="overlay-content">
             <i class="ri-eye-line"></i>
