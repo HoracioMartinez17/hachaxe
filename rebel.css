@@ -253,8 +253,28 @@ nav .logo-text {
   to { transform: translateX(-50%); }
 }
 
+.hx-tape.is-paused .hx-tape__track { animation-play-state: paused; }
+
+.hx-tape__toggle {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: 4%;
+  transform: translateY(-50%);
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 2px solid var(--hx-bone);
+  background: var(--hx-red);
+  color: var(--hx-bone);
+  font: 700 0.85rem/1 var(--hx-mono);
+  cursor: pointer;
+}
+
+.hx-tape__toggle:focus-visible { outline: 3px solid var(--hx-bone); outline-offset: 3px; }
+
 @media (prefers-reduced-motion: reduce) {
   .hx-tape__track { animation: none; }
+  .hx-tape__toggle { display: none; }
 }
 
 /* ---------- MÓVIL ---------- */
@@ -428,13 +448,14 @@ body {
 }
 
 .getstarted__container .section__description {
-  color: var(--hx-black);
+  color: #fff;
   font-weight: 700;
 }
 
-.getstarted__container .btn {
+.getstarted__container .btn,
+.getstarted__container .btn:hover {
   border-radius: 0;
-  background: var(--hx-black);
+  background: var(--hx-black) !important;
   border: 3px solid var(--hx-black);
   box-shadow: 6px 6px 0 var(--hx-bone);
 }

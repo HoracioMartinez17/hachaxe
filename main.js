@@ -913,3 +913,16 @@ function initAxeLogoAnimations() {
 
   console.log("⚔️ Animaciones de logo hacha inicializadas");
 }
+
+// Botón para pausar o reanudar la cinta animada bajo la portada (WCAG 2.2.2)
+document.addEventListener("DOMContentLoaded", () => {
+  const tape = document.querySelector(".hx-tape");
+  const toggle = tape && tape.querySelector(".hx-tape__toggle");
+  if (!toggle) return;
+  toggle.addEventListener("click", () => {
+    const paused = tape.classList.toggle("is-paused");
+    toggle.setAttribute("aria-pressed", String(paused));
+    toggle.setAttribute("aria-label", paused ? "Reanudar la cinta animada" : "Pausar la cinta animada");
+    toggle.textContent = paused ? "▶" : "❚❚";
+  });
+});
