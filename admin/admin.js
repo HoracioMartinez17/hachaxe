@@ -336,10 +336,66 @@
     return card;
   }
 
-  function renderEditor() {
-    $("#nav").replaceChildren(...SECTIONS.map((s) => h("a", { href: "#s-" + s.key }, s.title)));
-    $("#editor").replaceChildren(...SECTIONS.map(renderSection));
+  // Orden y textos de las tarjetas de inicio: lo que más se cambia, primero
+  const META = {
+    precios: ["💶", "Tarifas y precios por persona"],
+    horarios: ["🕒", "Días y horas de apertura"],
+    galeria: ["📷", "Subir, quitar u ordenar fotos y vídeos"],
+    planes: ["🎯", "Cumpleaños, despedidas, empresas…"],
+    contacto: ["📞", "Teléfono, WhatsApp, email, dirección y redes"],
+    inicio: ["🏠", "Lo primero que se ve al entrar en la web"],
+    sobreNosotros: ["🪓", "Quiénes sois y qué ofrecéis"],
+    dinamica: ["🎮", "Cómo funciona una sesión, paso a paso"],
+    resenas: ["⭐", "Opiniones de clientes"],
+    llamada: ["📣", "El bloque rojo del final de la página"],
+  };
+  const ORDERED = Object.keys(META).map((k) => SECTIONS.find((s) => s.key === k)).filter(Boolean)
+    .concat(SECTIONS.filter((s) => !META[s.key]));
+  const meta = (s) => META[s.key] || ["✏️", ""];
+
+  function renderHome() {
+    return h("section", { class: "home" },
+      h("h1", { class: "home__title" }, "¿Qué quieres ", h("span", {}, "cambiar"), "?"),
+      h("p", { class: "home__hint" }, "Elige una sección, haz los cambios y pulsa «Guardar cambios». La web se actualiza en 1 o 2 minutos."),
+      h("div", { class: "tiles" }, ...ORDERED.map((s) =>
+        h("a", { class: "tile", href: "#" + s.key },
+          h("span", { class: "tile__icon", "aria-hidden": "true" }, meta(s)[0]),
+          h("span", { class: "tile__title" }, s.title),
+          h("span", { class: "tile__desc" }, meta(s)[1])))));
   }
+
+  function renderSectionPage(spec) {
+    const i = ORDERED.indexOf(spec);
+    const prev = ORDERED[i - 1], next = ORDERED[i + 1];
+    return h("div", { class: "page" },
+      h("a", { class: "back", href: "#" }, "← Todas las secciones"),
+      renderSection(spec),
+      h("div", { class: "pager" },
+        prev ? h("a", { class: "btn btn--ghost", href: "#" + prev.key }, "← " + prev.title) : h("span"),
+        next ? h("a", { class: "btn btn--ghost", href: "#" + next.key }, next.title + " →") : h("span")));
+  }
+
+  function route() {
+    if (!content) return;
+    const key = decodeURIComponent(location.hash.slice(1));
+    const spec = SECTIONS.find((s) => s.key === key);
+    $("#editor").replaceChildren(spec ? renderSectionPage(spec) : renderHome());
+    document.querySelectorAll("#nav a").forEach((a) => {
+      const active = a.getAttribute("href") === (spec ? "#" + spec.key : "#");
+      a.classList.toggle("is-active", active);
+      if (active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    document.body.classList.toggle("is-home", !spec);
+    window.scrollTo(0, 0);
+  }
+
+  function renderEditor() {
+    $("#nav").replaceChildren(
+      h("a", { href: "#" }, h("span", { "aria-hidden": "true" }, "▦"), " Inicio"),
+      ...ORDERED.map((s) => h("a", { href: "#" + s.key }, h("span", { "aria-hidden": "true" }, meta(s)[0]), " " + s.title)));
+    route();
+  }
+  window.addEventListener("hashchange", route);
 
   // ---------- flujo ----------
   function showLogin() {

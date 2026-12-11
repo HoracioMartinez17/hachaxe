@@ -34,7 +34,7 @@
   --mono: "Space Mono", ui-monospace, Menlo, monospace;
 }
 * { box-sizing: border-box; }
-html { scroll-padding-top: 9rem; }
+html { scroll-padding-top: 6rem; }
 body {
   margin: 0;
   background:
@@ -72,7 +72,7 @@ input, textarea, select {
   border: 2px solid var(--line); border-radius: 0;
   font: 400 1rem/1.4 var(--mono); letter-spacing: 0; text-transform: none;
 }
-textarea { min-height: 6.5rem; resize: vertical; }
+textarea { min-height: 9rem; resize: vertical; }
 select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--bone) 50%), linear-gradient(135deg, var(--bone) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 2rem; }
 input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 4px 4px 0 var(--accent); }
 
@@ -122,20 +122,55 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
 .status.is-ok { color: var(--ok); }
 .status.is-error { color: var(--danger); }
 
-/* ---------- menú de secciones ---------- */
-.nav {
-  display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.75rem 1.25rem;
-  background: #111; border-bottom: 2px solid var(--line); scrollbar-width: thin;
+/* ---------- estructura: menú lateral + contenido ---------- */
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: start; }
+.sidebar {
+  position: sticky; top: 70px; height: calc(100vh - 70px); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 0.2rem; padding: 1.25rem 0.75rem;
+  border-right: 2px solid var(--line); background: #0e0e0e;
 }
-.nav a {
-  color: var(--bone); text-decoration: none; padding: 0.35rem 0.8rem;
-  border: 2px solid var(--line); white-space: nowrap;
-  font: 400 0.95rem/1.2 var(--display); letter-spacing: 0.05em; text-transform: uppercase;
+.sidebar a {
+  display: block; padding: 0.55rem 0.75rem; color: var(--muted); text-decoration: none;
+  font: 400 1.05rem/1.2 var(--display); letter-spacing: 0.04em; text-transform: uppercase;
+  border-left: 4px solid transparent;
 }
-.nav a:hover, .nav a:focus-visible { border-color: var(--accent); background: var(--accent); color: #fff; outline: none; }
+.sidebar a:first-child { margin-bottom: 0.6rem; border-bottom: 2px solid var(--line); }
+.sidebar a:hover { color: var(--bone); background: #181818; }
+.sidebar a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.sidebar a.is-active { color: #fff; background: var(--accent); border-left-color: var(--bone); }
 
-/* ---------- editor ---------- */
-.editor { max-width: 920px; margin: 0 auto; padding: 2rem 1.25rem 4rem; display: grid; gap: 2.25rem; }
+/* ---------- contenido ---------- */
+.editor { max-width: 900px; width: 100%; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+/* inicio: tarjetas grandes */
+.home__title { font-size: clamp(2.2rem, 5vw, 3.4rem); margin-bottom: 0.4rem; }
+.home__title span { display: inline-block; background: var(--accent); color: #fff; padding: 0 0.2em; transform: rotate(-2deg); }
+.home__hint { color: var(--muted); margin: 0 0 1.75rem; max-width: 46ch; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+.tile {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 0.85rem; align-items: center;
+  padding: 1.1rem; text-decoration: none; color: var(--text);
+  background: var(--panel); border: 2px solid var(--line);
+  transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+}
+.tile:hover, .tile:focus-visible { border-color: var(--bone); transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--accent); outline: none; }
+.tile__icon {
+  grid-row: span 2; display: grid; place-items: center; width: 3rem; height: 3rem; font-size: 1.5rem;
+  background: var(--accent); border: 2px solid var(--bone); transform: rotate(-4deg);
+}
+.tile__title { font: 400 1.4rem/1.05 var(--display); text-transform: uppercase; letter-spacing: 0.03em; }
+.tile__desc { font-size: 0.78rem; color: var(--muted); line-height: 1.35; margin-top: 0.15rem; }
+
+/* página de una sección */
+.back {
+  display: inline-block; margin-bottom: 1.25rem; color: var(--bone); text-decoration: none;
+  font: 700 0.85rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 0.5rem 0.75rem; border: 2px solid var(--line);
+}
+.back:hover, .back:focus-visible { border-color: var(--accent); color: #fff; outline: none; }
+.pager { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 2rem; }
+.pager .btn { font-size: 0.95rem; }
+
 .section h2 {
   display: inline-block; font-size: 1.9rem; margin-bottom: 0.75rem;
   background: var(--accent); color: #fff; padding: 0.1em 0.35em; transform: rotate(-1.5deg); margin-left: -0.3rem;
@@ -179,7 +214,6 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
 
 /* ---------- móvil: botón de guardar fijo abajo, al alcance del pulgar ---------- */
 @media (max-width: 600px) {
-  html { scroll-padding-top: 7rem; }
   .topbar { padding: 0.6rem 0.9rem; gap: 0.4rem; }
   .topbar__brand { font-size: 1.35rem; }
   .topbar__actions { gap: 0.4rem; }
@@ -194,8 +228,10 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
     text-align: center; font-size: 0.72rem; padding: 0.3rem; background: var(--bg);
   }
   .status:empty { display: none; }
-  .nav { padding: 0.6rem 0.9rem; }
-  .editor { padding: 1.5rem 0.9rem 6.5rem; gap: 1.75rem; }
+  .editor { padding: 1.25rem 0.9rem 9rem; }
+  .tiles { grid-template-columns: 1fr; gap: 0.7rem; }
+  .tile { padding: 0.9rem; }
+  .is-home #save:disabled, .is-home .status.is-ok { display: none; }
   .card { padding: 1.1rem; box-shadow: 5px 5px 0 var(--accent); }
   .section h2 { font-size: 1.6rem; }
   #save {
@@ -203,4 +239,10 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
     z-index: 20; padding: 1rem; font-size: 1.35rem; box-shadow: 5px 5px 0 var(--bone);
   }
   #save:disabled { opacity: 1; background: #2a2a2a; border-color: #2a2a2a; color: var(--muted); box-shadow: none; }
+}
+
+/* tablet y móvil: sin menú lateral; se navega desde la pantalla de inicio */
+@media (max-width: 900px) {
+  .layout { display: block; }
+  .sidebar { display: none; }
 }
