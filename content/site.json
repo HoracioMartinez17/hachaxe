@@ -1,0 +1,197 @@
+{
+  "_ayuda": "Contenido editable de la web. En los títulos, el texto entre *asteriscos* se resalta en color.",
+  "contacto": {
+    "telefono": "613 81 40 59",
+    "whatsapp": "34613814059",
+    "whatsappMensaje": "Hola Buenas! Quisiera más información",
+    "email": "hachaxemalaga@gmail.com",
+    "direccion": "C/ Monterrey N21 Polígono San Luis.",
+    "mapsUrl": "https://maps.app.goo.gl/uDFd1Cb6XWndQiGC7?g_st=aw",
+    "instagram": "https://www.instagram.com/hachaxemalaga/",
+    "facebook": "https://www.facebook.com/hachaxemalaga/",
+    "tiktok": "https://www.tiktok.com/@hachaxemalaga"
+  },
+  "horarios": [
+    {
+      "dias": "De lunes a jueves",
+      "horas": "de 17:00 a 22:00 horas"
+    },
+    {
+      "dias": "Viernes",
+      "horas": "de 17:00 a 23:00 horas"
+    },
+    {
+      "dias": "Sábado",
+      "horas": "de 11:00–14:00, 17:00–23:00 horas"
+    },
+    {
+      "dias": "Domingo",
+      "horas": "de 19:00 a 22:00 horas"
+    }
+  ],
+  "inicio": {
+    "titulo": "¡Lanza hachas y libera tu *adrenalina* en Hachaxe Málaga!",
+    "descripcion": "Reserva tu sesión de: lanzamiento de hachas, objetos punzantes y nuestra increíble habitación antiestrés 🪓. Nos encontramos en el Polígono San Luis, el lugar perfecto para liberar adrenalina, destrozar electrodomésticos y disfrutar como nunca. 💥🎯",
+    "boton": "Pedir más información"
+  },
+  "sobreNosotros": {
+    "titulo": "Somos Pioneros de *Málaga*",
+    "descripcion": "con pista para lanzamiento de hachas. Ademas disponemos de objetos punzantes y Rage room (sala anti estres). Pide mas información via Whatsapp (681 90 81 00), TLF (613 81 40 59).",
+    "puntos": [
+      {
+        "icono": "ri-survey-fill",
+        "texto": "Los pioneros en málaga con lanzamiento de hachas y sala anti estres."
+      },
+      {
+        "icono": "ri-shield-check-fill",
+        "texto": "Puedes organizar torneos, despedida de solter@s, cumpleaños, graduación, venir tu solo o con tus amig@a a romper cosas!"
+      },
+      {
+        "icono": "ri-folder-keyhole-fill",
+        "texto": "Local equipado con todas la medidas de seguridad."
+      }
+    ]
+  },
+  "precios": {
+    "titulo": "¡A PARTIR DE *20€* LA HORA POR PERSONA!",
+    "descripcion": "Desde 2 personas hasta grupos de 15, ven con tus amigos, familia y disfruta de 1 o 2 horas de pura diversión 🎉. Te ofrecemos un panel de lanzamiento de hachas personalizado 🪓, emocionantes torneos 🏆, ¡y no te pierdas nuestra sala antiestrés (Rage Room) para liberar toda tu energía desde solo *20€* la hora por persona 💥!"
+  },
+  "planes": {
+    "titulo": "¡Descubre los planes que puedes hacer en *HachAxe!*",
+    "items": [
+      {
+        "icono": "ri-group-fill",
+        "titulo": "Diversión con Amigos",
+        "texto": "Reúne a tus amigos para una experiencia inolvidable de lanzamiento de hachas y juegos interactivos."
+      },
+      {
+        "icono": "ri-cake-3-fill",
+        "titulo": "Despedidas de Solter@",
+        "texto": "Haz que tu despedida de solter@ sea épica con actividades emocionantes y mucha diversión."
+      },
+      {
+        "icono": "ri-suitcase-3-fill",
+        "titulo": "Afterwork",
+        "texto": "Relájate después del trabajo con compañeros en un entorno lleno de adrenalina y camaradería."
+      },
+      {
+        "icono": "ri-cake-2-fill",
+        "titulo": "Fiestas de Cumpleaños",
+        "texto": "Celebra tu cumpleaños con una actividad única y emocionante que todos recordarán."
+      },
+      {
+        "icono": "ri-home-heart-fill",
+        "titulo": "Diversión Familiar",
+        "texto": "Pasa un tiempo increíble con tu familia en una actividad segura y llena de emociones."
+      },
+      {
+        "icono": "ri-flag-line",
+        "titulo": "Competiciones de Puntería",
+        "texto": "Pon a prueba tu precisión y compite contra otros en nuestras competencias de puntería."
+      }
+    ]
+  },
+  "dinamica": {
+    "titulo": "DINÁMICA DE *JUEGO*",
+    "subtitulo": "Las sesiones pueden durar una o dos horas.",
+    "descripcion": "Comenzamos con una introducción a todas las medidas de seguridad, seguida de una práctica emocionante con distintos tipos de hachas y juegos interactivos. En la primera sesión, exploramos 4 tipos de hachas, cada una con su propia técnica. A medida que avanzamos, te desafiamos con juegos de precisión y habilidad. Desde hachas ligeras y rápidas hasta las más pesadas y potentes, hay una herramienta perfecta para cada estilo. Entrena tu cuerpo y mente, desata tu adrenalina y perfecciona tu lanzamiento.",
+    "pasos": [
+      {
+        "icono": "ri-shield-check-fill",
+        "titulo": "Normas de seguridad",
+        "texto": "Te enseñamos cómo lanzar un hacha de forma 100% Segura."
+      },
+      {
+        "icono": "ri-star-fill",
+        "titulo": "Práctica",
+        "texto": "Nuestro maestro del hacha te guiará en el lanzamiento con destreza divina."
+      },
+      {
+        "icono": "ri-gamepad-fill",
+        "titulo": "Juegos interactivos",
+        "texto": "Participa en emocionantes mini juegos y prueba una variedad de hachas únicas."
+      }
+    ]
+  },
+  "resenas": {
+    "titulo": "Lo que dicen nuestros *clientes de confianza*",
+    "descripcion": "Encuentra los clientes que ya confían en nosotros, siempre damos lo mejor a nuestros clientes.",
+    "enlace": "https://www.google.com/search?client=ms-android-samsung-gj-rev1&sca_esv=c0af51a92c806ff3&tbm=lcl&sxsrf=ADLYWIKt1IIw4rPHKFZqCa963RBGPr9PQg:1718117247013&q=opiniones%20de%20hachaxe&rflfq=1&num=20&stick=H4sIAAAAAAAAAONgkxI2Mzc3MDcyNDIzMTU1NzQ3szAx3sDI-IpRJL8gMy8zPy-1WCElVSEjMTkjsSJ1EStWYQDvqeZTSAAAAA&rldimm=6770721264557176843&hl=es-ES&sa=X&ved=0CAsQ5foLahcKEwiIqq7H5dOGAxUAAAAAHQAAAAAQCA#lkt=LocalPoiReviews&arid=ChdDSUhNMG9nS0VJQ0FnSURtc0tDLTZnRRAB",
+    "items": [
+      {
+        "nombre": "Sofia Montejano",
+        "estrellas": 5,
+        "texto": "No sabríamos por donde empezar !!! No tenemos palabras para lo bien que lo pasamos y la experiencia tan buena que nos hizo pasar Ignacio. Fui con mi pareja, y seguro que repetimos en poco tiempo !! Ya habíamos probado en Madrid otros sitios para tirar hachas, y con seguridad puedo decir que no hay otro sitio igual y en parte es gracias a Ignacio. Nos enseño con detalle cada hacha, nos puso música para mimetizarnos con la competición, estaba pendiente para que pudiéramos conseguir clavarlas todas, hasta nos dejo probar con una pala !!! Tiene unas ideas muy buenas que ojalá salgan adelante para poder disfrutarlas. Sin duda, el mejor sitio de hachas donde he estado, y de las mejores personas que he conocido, incomparable !!"
+      },
+      {
+        "nombre": "Sara Claros Badia",
+        "estrellas": 5,
+        "texto": "Calidad precio de 10. Gracias al ambiente repetiría sin duda alguna. El dueño super simpático y muy cercano, es un máquina."
+      },
+      {
+        "nombre": "Ángeles Barquero",
+        "estrellas": 5,
+        "texto": "Fuimos mi pareja y yo y la verdad que ha sido todo un descubrimiento. Nos lo pasamos genial, se nos explicaron las normas de seguridad y firmamos un consentimiento sobre posibles daños ocasionados por la actividad, muy bien pensado para aquellos que siguen nunca las normas. Se nos proporcionaron varios utensilios para poder realizar lanzamientos y también hicimos un torneo. El hacha Mami nos encantó. Totalmente recomendable, en serio. El aparcamiento por la zona es jodido."
+      },
+      {
+        "nombre": "Brewing Daddy",
+        "estrellas": 5,
+        "texto": "Gran experiencia. Es muy divertido y seguro. Ignacio te explica cómo lanzar las hachas de manera sencilla pero muy efectiva y con su personalidad te hace pasar un rato estupendo. Repetiría sin dudarlo y lo recomiendo 100%."
+      },
+      {
+        "nombre": "Connoisseur",
+        "estrellas": 5,
+        "texto": "Una experiencia increíble e única. El dueño es muy cercano y nos ha explicado todo, desde las formas de lanzar hasta lanzamientos especiales. Muy recomendado."
+      }
+    ]
+  },
+  "llamada": {
+    "titulo": "¿Quieres liberar tu lado competitivo?",
+    "descripcion": "Organiza un evento de lanzamiento de hachas con tus amigos en Hachaxe Málaga y demuestra quién es el verdadero campeón. 🏆\nPide mas información via Whatsapp"
+  },
+  "galeria": [
+    {
+      "src": "assets/hachas/hachaz-1.webp",
+      "alt": "Lanzamiento de hachas - Experiencia épica",
+      "tipo": "image",
+      "categoria": "hachas"
+    },
+    {
+      "src": "assets/hachas/hachaz-2.webp",
+      "alt": "Técnica profesional de lanzamiento",
+      "tipo": "image",
+      "categoria": "hachas"
+    },
+    {
+      "src": "assets/hachas/hachaz-5.webp",
+      "alt": "Diversión y adrenalina garantizada",
+      "tipo": "image",
+      "categoria": "hachas"
+    },
+    {
+      "src": "assets/rage/rageRoom.jpg",
+      "alt": "Rage Room - Libera todo tu estrés",
+      "tipo": "image",
+      "categoria": "rage"
+    },
+    {
+      "src": "assets/rage/rageRoom.mp4",
+      "alt": "Rage Room - Libera todo tu estrés",
+      "tipo": "video",
+      "categoria": "rage",
+      "poster": "assets/rage/rageRoom-poster.png"
+    },
+    {
+      "src": "assets/ambiente/hachaz-4.webp",
+      "alt": "Instalaciones modernas y seguras",
+      "tipo": "image",
+      "categoria": "ambiente"
+    },
+    {
+      "src": "assets/ambiente/hachaz-6.webp",
+      "alt": "Zona de espera y relajación",
+      "tipo": "image",
+      "categoria": "ambiente"
+    }
+  ]
+}
