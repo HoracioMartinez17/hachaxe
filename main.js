@@ -566,832 +566,188 @@ window.addEventListener(
   }, 250)
 );
 
-// ===== CARRUSEL DINÁMICO ULTRA MODERNO CON VIDEOS Y FOTOS =====
+// ===== GALERÍA (cuadrícula + visor a pantalla completa) =====
+const GALLERY_FALLBACK = [
+  { src: "assets/hachas/hachaz-1.webp", alt: "Lanzamiento de hachas - Experiencia épica", tipo: "image", categoria: "hachas" },
+  { src: "assets/hachas/hachaz-2.webp", alt: "Técnica profesional de lanzamiento", tipo: "image", categoria: "hachas" },
+  { src: "assets/hachas/hachaz-5.webp", alt: "Diversión y adrenalina garantizada", tipo: "image", categoria: "hachas" },
+  { src: "assets/rage/rageRoom.jpg", alt: "Rage Room - Libera todo tu estrés", tipo: "image", categoria: "rage" },
+  { src: "assets/rage/rageRoom.mp4", alt: "Rage Room - Libera todo tu estrés", tipo: "video", categoria: "rage", poster: "assets/rage/rageRoom-poster.png" },
+  { src: "assets/ambiente/hachaz-4.webp", alt: "Instalaciones modernas y seguras", tipo: "image", categoria: "ambiente" },
+  { src: "assets/ambiente/hachaz-6.webp", alt: "Zona de espera y relajación", tipo: "image", categoria: "ambiente" },
+];
+const GALLERY_LABELS = { hachas: "Hachas", rage: "Rage Room", ambiente: "Ambiente" };
+
 function initModernGallery() {
-  // ===== CONFIGURACIÓN MIXTA DE MEDIOS (FOTOS + VIDEOS) =====
+  const root = document.querySelector(".hx-gallery");
+  const dialog = document.querySelector(".hx-lightbox");
+  if (!root || !dialog) return;
 
-  const mediaConfig = {
-    hachas: {
-      basePath: "./assets/hachas/",
-      media: [
-        {
-          file: "hachaz-1.webp",
-          alt: "Lanzamiento de hachas - Experiencia épica",
-          type: "image",
-        },
-        {
-          file: "hachaz-2.webp",
-          alt: "Técnica profesional de lanzamiento",
-          type: "image",
-        },
-        {
-          file: "hachaz-5.webp",
-          alt: "Diversión y adrenalina garantizada",
-          type: "image",
-        },
-      ],
-    },
-    rage: {
-      basePath: "./assets/rage/",
-      media: [
-        {
-          file: "rageRoom.jpg",
-          alt: "Rage Room - Libera todo tu estrés",
-          type: "image",
-        },
-        {
-          file: "rageRoom.mp4",
-          alt: "Rage Room - Libera todo tu estrés",
-          type: "video",
-          poster: "rageRoom-poster.png", // ← Imagen de vista previa específica
-        },
-      ],
-    },
-    ambiente: {
-      basePath: "./assets/ambiente/",
-      media: [
-        { file: "hachaz-4.webp", alt: "Instalaciones modernas y seguras", type: "image" },
-        { file: "hachaz-6.webp", alt: "Zona de espera y relajación", type: "image" },
-      ],
-    },
-    // Ejemplo con GIF animado como imagen
-  };
+  const all = (
+    window.siteContent && Array.isArray(window.siteContent.galeria) ? window.siteContent.galeria : GALLERY_FALLBACK
+  ).filter((m) => m && m.src);
 
-  // 🔥 GENERADOR AUTOMÁTICO PARA MEDIOS MIXTOS
-  const galleryMedia = {};
-  const editableGallery = window.siteContent && window.siteContent.galeria;
-  if (Array.isArray(editableGallery)) {
-    // Galería editable desde content/site.json
-    editableGallery.forEach((item) => {
-      const category = item.categoria || "ambiente";
-      (galleryMedia[category] = galleryMedia[category] || []).push({
-        src: item.src,
-        alt: item.alt || "",
-        type: item.tipo === "video" ? "video" : "image",
-        poster: item.poster || null,
-        category: category,
-        loading: "lazy",
-        sizes: "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
+  const grid = root.querySelector(".hx-gallery__grid");
+  const filters = root.querySelector(".hx-gallery__filters");
+  const stage = dialog.querySelector(".hx-lightbox__stage");
+  const caption = dialog.querySelector(".hx-lightbox__caption");
+  const counter = dialog.querySelector(".hx-lightbox__counter");
+  let visible = all;
+  let current = 0;
+
+  function mediaEl(item, { thumb }) {
+    if (item.tipo === "video") {
+      const v = document.createElement("video");
+      v.playsInline = true;
+      v.preload = "metadata";
+      if (item.poster) v.poster = item.poster;
+      if (thumb) {
+        v.muted = true;
+        v.loop = true;
+        v.src = item.src + "#t=0.1";
+      } else {
+        v.controls = true;
+        v.autoplay = true;
+        v.src = item.src;
+      }
+      return v;
+    }
+    const img = document.createElement("img");
+    img.src = item.src;
+    img.alt = item.alt || "";
+    img.decoding = "async";
+    img.draggable = false;
+    if (thumb) img.loading = "lazy";
+    return img;
+  }
+
+  function renderFilters() {
+    const cats = [...new Set(all.map((m) => m.categoria).filter(Boolean))];
+    if (cats.length < 2) {
+      filters.hidden = true;
+      return;
+    }
+    const make = (value, label) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "hx-gallery__filter";
+      b.textContent = label;
+      b.dataset.filter = value;
+      b.setAttribute("aria-pressed", value === "all");
+      b.addEventListener("click", () => {
+        filters.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+        visible = value === "all" ? all : all.filter((m) => m.categoria === value);
+        renderGrid();
       });
+      return b;
+    };
+    filters.replaceChildren(make("all", "Todo"), ...cats.map((c) => make(c, GALLERY_LABELS[c] || c)));
+  }
+
+  function renderGrid() {
+    grid.replaceChildren(
+      ...visible.map((item, i) => {
+        const li = document.createElement("li");
+        li.className = "hx-gallery__item" + (item.tipo === "video" ? " is-video" : "");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hx-gallery__open";
+        btn.setAttribute("aria-label", "Ver en grande: " + (item.alt || "foto " + (i + 1)));
+        btn.append(mediaEl(item, { thumb: true }));
+        if (item.tipo === "video") {
+          const icon = document.createElement("span");
+          icon.className = "hx-gallery__play";
+          icon.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>';
+          btn.append(icon);
+          btn.addEventListener("mouseenter", () => btn.querySelector("video").play().catch(() => {}));
+          btn.addEventListener("mouseleave", () => btn.querySelector("video").pause());
+        }
+        if (item.alt) {
+          const cap = document.createElement("span");
+          cap.className = "hx-gallery__caption";
+          cap.textContent = item.alt;
+          btn.append(cap);
+        }
+        btn.addEventListener("click", () => open(i));
+        li.append(btn);
+        return li;
+      })
+    );
+  }
+
+  function show(index) {
+    current = (index + visible.length) % visible.length;
+    const item = visible[current];
+    stage.replaceChildren(mediaEl(item, { thumb: false }));
+    caption.textContent = item.alt || "";
+    counter.textContent = `${current + 1} / ${visible.length}`;
+    const single = visible.length < 2;
+    dialog.querySelector(".hx-lightbox__prev").hidden = single;
+    dialog.querySelector(".hx-lightbox__next").hidden = single;
+    // precargar vecinas
+    [current + 1, current - 1].forEach((j) => {
+      const n = visible[(j + visible.length) % visible.length];
+      if (n && n.tipo !== "video") new Image().src = n.src;
     });
-  } else Object.entries(mediaConfig).forEach(([category, config]) => {
-    galleryMedia[category] = config.media.map((media) => ({
-      src: config.basePath + media.file,
-      alt: media.alt,
-      type: media.type,
-      poster: media.poster ? config.basePath + media.poster : null, // ← Poster path
-      category: category,
-      loading: "lazy",
-      sizes: "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-    }));
+  }
+
+  function open(index) {
+    show(index);
+    dialog.showModal();
+    document.documentElement.classList.add("hx-no-scroll");
+  }
+
+  function close() {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if (dialog.open) dialog.close();
+  }
+
+  dialog.addEventListener("close", () => {
+    stage.replaceChildren();
+    document.documentElement.classList.remove("hx-no-scroll");
+  });
+  dialog.querySelector(".hx-lightbox__close").addEventListener("click", close);
+  dialog.querySelector(".hx-lightbox__prev").addEventListener("click", () => show(current - 1));
+  dialog.querySelector(".hx-lightbox__next").addEventListener("click", () => show(current + 1));
+  const fullBtn = dialog.querySelector(".hx-lightbox__full");
+  if (!document.fullscreenEnabled) fullBtn.hidden = true;
+  fullBtn.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else dialog.requestFullscreen().catch(() => {});
+  });
+  // clic fuera de la foto cierra
+  dialog.addEventListener("click", (e) => {
+    if (swiped) {
+      swiped = false;
+      return;
+    }
+    if (e.target === dialog || e.target === stage) close();
+  });
+  dialog.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") show(current + 1);
+    if (e.key === "ArrowLeft") show(current - 1);
+  });
+  // deslizar con el dedo
+  let startX = null;
+  let startY = 0;
+  let swiped = false;
+  stage.addEventListener("pointerdown", (e) => {
+    startX = e.clientX;
+    startY = e.clientY;
+  });
+  stage.addEventListener("pointerup", (e) => {
+    if (startX == null) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    startX = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+      swiped = true;
+      show(current + (dx < 0 ? 1 : -1));
+    }
   });
 
-  // 🚀 FUNCIÓN HELPER PARA AGREGAR NUEVOS MEDIOS FÁCILMENTE
-  function addMediaToCategory(category, filename, altText, type = "image") {
-    if (!galleryMedia[category]) {
-      galleryMedia[category] = [];
-    }
-    galleryMedia[category].push({
-      src: `./assets/${category}/${filename}`,
-      alt: altText,
-      type: type,
-      category: category,
-      loading: "lazy",
-      sizes: "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw",
-    });
-  }
-
-  // 📊 ESTADÍSTICAS DEL SISTEMA (para debugging)
-  console.log("🎬 Galería mixta cargada:", {
-    totalMedia: Object.values(galleryMedia).flat().length,
-    categories: Object.keys(galleryMedia),
-    mediaPerCategory: Object.fromEntries(
-      Object.entries(galleryMedia).map(([cat, media]) => [cat, media.length])
-    ),
-    mediaTypes: Object.fromEntries(
-      Object.entries(galleryMedia).map(([cat, media]) => [
-        cat,
-        media.reduce((acc, item) => {
-          acc[item.type] = (acc[item.type] || 0) + 1;
-          return acc;
-        }, {}),
-      ])
-    ),
-  });
-
-  // Variables del carrusel
-  const carouselTrack = document.getElementById("carouselTrack");
-  const carouselIndicators = document.getElementById("carouselIndicators");
-  const filterBtns = document.querySelectorAll(".filter-btn");
-  const prevBtn = document.querySelector(".carousel-prev");
-  const nextBtn = document.querySelector(".carousel-next");
-  const lightboxModal = document.getElementById("lightboxModal");
-
-  if (!carouselTrack || !carouselIndicators) return;
-
-  let currentImages = [];
-  let currentSlide = 0;
-  let totalSlides = 0;
-  let slidesToShow = getSlidesToShow();
-  let isAnimating = false;
-  let touchStartX = 0;
-  let touchStartY = 0;
-  let autoplayInterval = null;
-
-  // Media observer actualizado
-  const mediaObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          loadMedia(entry.target);
-          mediaObserver.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.1 }
-  );
-
-  // ===== FUNCIONES PRINCIPALES =====
-
-  function getSlidesToShow() {
-    if (window.innerWidth <= 768) return 1;
-    if (window.innerWidth <= 1024) return 2;
-    return 3;
-  }
-
-  function getAllMedia() {
-    return Object.values(galleryMedia).flat();
-  }
-
-  function getFilteredMedia(filter) {
-    if (filter === "all") return getAllMedia();
-    return galleryMedia[filter] || [];
-  }
-
-  // ===== GENERACIÓN DINÁMICA DEL CARRUSEL =====
-
-  function generateCarousel(media) {
-    currentImages = media;
-    totalSlides = Math.max(0, media.length - slidesToShow + 1);
-
-    // Limpiar carrusel existente
-    carouselTrack.innerHTML = "";
-    carouselIndicators.innerHTML = "";
-
-    // Generar slides
-    media.forEach((mediaItem, index) => {
-      const slide = createSlide(mediaItem, index);
-      carouselTrack.appendChild(slide);
-    });
-
-    // Generar indicadores
-    for (let i = 0; i < totalSlides; i++) {
-      const indicator = createIndicator(i);
-      carouselIndicators.appendChild(indicator);
-    }
-
-    // Reset position
-    currentSlide = 0;
-    updateCarouselPosition();
-    updateIndicators();
-    updateNavigationButtons();
-
-    // Lazy load visible media
-    lazyLoadVisibleMedia();
-  }
-
-  function escAttr(value) {
-    return String(value == null ? "" : value)
-      .replace(/&/g, "&amp;")
-      .replace(/"/g, "&quot;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-  }
-
-  function createSlide(media, index) {
-    const slide = document.createElement("div");
-    slide.className = "carousel-slide";
-    slide.dataset.index = index;
-    slide.dataset.category = media.category;
-    slide.dataset.type = media.type;
-
-    if (media.type === "video") {
-      // Generar poster automáticamente o usar imagen específica
-      const posterSrc = media.poster || media.src.replace(".mp4", "-poster.jpg");
-
-      slide.innerHTML = `
-        <video data-src="${escAttr(media.src)}" data-poster="${escAttr(posterSrc)}" class="lazy-video" preload="metadata" muted loop>
-          Tu navegador no soporta videos.
-        </video>
-        <div class="video-play-icon">
-          <i class="ri-play-fill"></i>
-        </div>
-        <div class="image-overlay">
-          <div class="overlay-content">
-            <i class="ri-play-line"></i>
-            <span>Reproducir video</span>
-          </div>
-        </div>
-        <div class="media-indicator">
-          <i class="ri-video-line"></i>
-        </div>
-        <div class="image-particles"></div>
-      `;
-    } else {
-      slide.innerHTML = `
-        <div class="image-placeholder">
-          <i class="ri-image-line"></i>
-        </div>
-        <img data-src="${escAttr(media.src)}" alt="${escAttr(media.alt)}" class="lazy-image">
-        <div class="image-overlay">
-          <div class="overlay-content">
-            <i class="ri-eye-line"></i>
-            <span>Ver imagen</span>
-          </div>
-        </div>
-        <div class="media-indicator">
-          <i class="ri-image-line"></i>
-        </div>
-        <div class="image-particles"></div>
-      `;
-    }
-
-    // Crear partículas
-    createParticles(slide.querySelector(".image-particles"));
-
-    // Event listeners
-    setupSlideEvents(slide, index);
-
-    return slide;
-  }
-
-  function createIndicator(index) {
-    const indicator = document.createElement("button");
-    indicator.className = "carousel-indicator";
-    indicator.dataset.index = index;
-    indicator.addEventListener("click", () => goToSlide(index));
-    return indicator;
-  }
-
-  // ===== LAZY LOADING PARA MEDIOS MIXTOS =====
-
-  function lazyLoadVisibleMedia() {
-    const visibleSlides = getVisibleSlides();
-    visibleSlides.forEach((slide) => {
-      const img = slide.querySelector(".lazy-image");
-      const video = slide.querySelector(".lazy-video");
-
-      if (img && !img.classList.contains("loaded")) {
-        mediaObserver.observe(img);
-      }
-
-      if (video && !video.classList.contains("loaded")) {
-        mediaObserver.observe(video);
-      }
-    });
-  }
-
-  function loadMedia(element) {
-    if (element.tagName === "VIDEO") {
-      loadVideo(element);
-    } else {
-      loadImage(element);
-    }
-  }
-
-  function loadVideo(video) {
-    if (video.dataset.src) {
-      video.src = video.dataset.src;
-
-      // Aplicar poster si está disponible
-      if (video.dataset.poster) {
-        video.poster = video.dataset.poster;
-      }
-
-      video.classList.add("loaded");
-      console.log("🎬 Video cargado con poster:", video.poster);
-    }
-  }
-
-  function loadImage(img) {
-    if (img.dataset.src) {
-      img.src = img.dataset.src;
-      img.classList.add("loaded");
-      img.addEventListener("load", () => {
-        const placeholder = img.parentElement.querySelector(".image-placeholder");
-        if (placeholder) {
-          gsap.to(placeholder, {
-            opacity: 0,
-            duration: 0.3,
-            onComplete: () => placeholder.remove(),
-          });
-        }
-      });
-    }
-  }
-
-  function getVisibleSlides() {
-    const start = currentSlide;
-    const end = Math.min(start + slidesToShow + 1, currentImages.length); // +1 para preload
-    return Array.from(carouselTrack.children).slice(start, end);
-  }
-
-  // ===== NAVEGACIÓN DEL CARRUSEL =====
-
-  function goToSlide(index, animated = true) {
-    if (isAnimating || index < 0 || index >= totalSlides) return;
-
-    currentSlide = index;
-    updateCarouselPosition(animated);
-    updateIndicators();
-    updateNavigationButtons();
-    lazyLoadVisibleMedia();
-  }
-
-  function nextSlide() {
-    if (currentSlide < totalSlides - 1) {
-      goToSlide(currentSlide + 1);
-    }
-  }
-
-  function prevSlide() {
-    if (currentSlide > 0) {
-      goToSlide(currentSlide - 1);
-    }
-  }
-
-  function updateCarouselPosition(animated = true) {
-    const slideWidth = carouselTrack.children[0]?.offsetWidth || 0;
-    const gap = 24; // 1.5rem en px
-    const offset = currentSlide * (slideWidth + gap);
-
-    if (animated) {
-      isAnimating = true;
-      gsap.to(carouselTrack, {
-        x: -offset,
-        duration: 0.6,
-        ease: "power3.out",
-        onComplete: () => {
-          isAnimating = false;
-        },
-      });
-    } else {
-      gsap.set(carouselTrack, { x: -offset });
-    }
-  }
-
-  function updateIndicators() {
-    document.querySelectorAll(".carousel-indicator").forEach((indicator, index) => {
-      indicator.classList.toggle("active", index === currentSlide);
-    });
-  }
-
-  function updateNavigationButtons() {
-    if (prevBtn) prevBtn.disabled = currentSlide === 0;
-    if (nextBtn) nextBtn.disabled = currentSlide >= totalSlides - 1;
-  }
-
-  // ===== SISTEMA DE FILTROS =====
-
-  function initFilters() {
-    filterBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const filter = btn.dataset.filter;
-
-        // Update active button
-        filterBtns.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-
-        // Filter and regenerate carousel
-        const filteredMedia = getFilteredMedia(filter);
-
-        // Animación de salida
-        gsap.to(carouselTrack, {
-          opacity: 0,
-          y: 20,
-          duration: 0.3,
-          onComplete: () => {
-            generateCarousel(filteredMedia);
-            // Animación de entrada
-            gsap.fromTo(
-              carouselTrack,
-              { opacity: 0, y: 20 },
-              { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }
-            );
-          },
-        });
-      });
-    });
-  }
-
-  // ===== EFECTOS INTERACTIVOS =====
-
-  function setupSlideEvents(slide, index) {
-    const img = slide.querySelector("img");
-    const video = slide.querySelector("video");
-    const mediaElement = img || video;
-    const overlay = slide.querySelector(".image-overlay");
-    const particles = slide.querySelector(".image-particles");
-    const playIcon = slide.querySelector(".video-play-icon"); // ← Nuevo ícono
-
-    // 📱 EFECTOS ADAPTATIVOS SEGÚN DISPOSITIVO
-    const isMobile = window.innerWidth <= 768;
-    const isTablet = window.innerWidth <= 1024;
-
-    // Hover effects con GSAP - MÁS SUAVES EN MÓVIL
-    slide.addEventListener("mouseenter", () => {
-      // En móvil, efectos más sutiles
-      const slideY = isMobile ? -8 : -15;
-      const slideScale = isMobile ? 1.01 : 1.02;
-      const mediaScale = isMobile ? 1.05 : isTablet ? 1.08 : 1.15;
-
-      gsap.to(slide, {
-        y: slideY,
-        scale: slideScale,
-        duration: 0.4,
-        ease: "power2.out",
-      });
-
-      gsap.to(mediaElement, {
-        scale: mediaScale,
-        duration: 0.6,
-        ease: "power2.out",
-      });
-
-      // Auto-play video en hover (solo en desktop)
-      if (video && !isMobile) {
-        video.play().catch((err) => console.log("Video play failed:", err));
-        // Ocultar ícono de play cuando empieza la reproducción
-        if (playIcon) {
-          gsap.to(playIcon, {
-            scale: 0,
-            opacity: 0,
-            duration: 0.3,
-            ease: "power2.out",
-          });
-        }
-      }
-
-      // Animar ícono de play en hover
-      if (playIcon && !video?.classList.contains("playing")) {
-        gsap.to(playIcon, {
-          scale: 1.1,
-          duration: 0.3,
-          ease: "back.out(1.7)",
-        });
-      }
-
-      // Solo animar partículas en desktop
-      if (!isMobile) {
-        animateParticles(particles);
-      }
-    });
-
-    slide.addEventListener("mouseleave", () => {
-      gsap.to(slide, {
-        y: 0,
-        scale: 1,
-        duration: 0.4,
-        ease: "power2.out",
-      });
-
-      gsap.to(mediaElement, {
-        scale: 1,
-        duration: 0.6,
-        ease: "power2.out",
-      });
-
-      // Pausar video cuando sale el hover
-      if (video && !isMobile) {
-        video.pause();
-        video.currentTime = 0; // Reiniciar al inicio
-        // Mostrar ícono de play de nuevo
-        if (playIcon) {
-          gsap.to(playIcon, {
-            scale: 1,
-            opacity: 1,
-            duration: 0.3,
-            ease: "power2.out",
-          });
-        }
-      }
-
-      // Restaurar ícono de play en mouseleave
-      if (playIcon) {
-        gsap.to(playIcon, {
-          scale: 1,
-          duration: 0.3,
-          ease: "power2.out",
-        });
-      }
-    });
-
-    // Click para lightbox
-    slide.addEventListener("click", () => {
-      openLightbox(index);
-    });
-  }
-
-  function createParticles(container) {
-    for (let i = 0; i < 6; i++) {
-      const particle = document.createElement("div");
-      particle.className = "particle";
-      particle.style.cssText = `
-        position: absolute;
-        width: 4px;
-        height: 4px;
-        background: var(--primary-red);
-        border-radius: 50%;
-        left: ${Math.random() * 100}%;
-        top: ${Math.random() * 100}%;
-        opacity: 0;
-      `;
-      container.appendChild(particle);
-    }
-  }
-
-  function animateParticles(container) {
-    const particles = container.querySelectorAll(".particle");
-
-    particles.forEach((particle, index) => {
-      gsap.fromTo(
-        particle,
-        { opacity: 0, y: 0, scale: 1 },
-        {
-          opacity: 1,
-          y: -50,
-          scale: 1.5,
-          duration: 2,
-          delay: index * 0.1,
-          ease: "power2.out",
-          yoyo: true,
-          repeat: 1,
-        }
-      );
-    });
-  }
-
-  // ===== TOUCH/SWIPE SUPPORT =====
-
-  function initTouchEvents() {
-    const trackContainer = document.querySelector(".carousel-track-container");
-
-    trackContainer.addEventListener("touchstart", (e) => {
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-      trackContainer.classList.add("swiping");
-    });
-
-    trackContainer.addEventListener("touchmove", (e) => {
-      e.preventDefault(); // Prevent scrolling
-    });
-
-    trackContainer.addEventListener("touchend", (e) => {
-      trackContainer.classList.remove("swiping");
-
-      if (!touchStartX || !touchStartY) return;
-
-      const touchEndX = e.changedTouches[0].clientX;
-      const touchEndY = e.changedTouches[0].clientY;
-      const diffX = touchStartX - touchEndX;
-      const diffY = touchStartY - touchEndY;
-
-      // Horizontal swipe
-      if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
-        if (diffX > 0) {
-          nextSlide();
-        } else {
-          prevSlide();
-        }
-      }
-
-      touchStartX = 0;
-      touchStartY = 0;
-    });
-  }
-
-  // ===== LIGHTBOX (adaptado para carrusel) =====
-
-  function openLightbox(index) {
-    const mediaItem = currentImages[index];
-    if (!mediaItem) return;
-
-    const modalImg = lightboxModal.querySelector(".modal-image");
-    const modalVideo = lightboxModal.querySelector(".modal-video");
-    const modalTitle = lightboxModal.querySelector(".modal-title");
-    const currentSpan = lightboxModal.querySelector(".current-image");
-    const totalSpan = lightboxModal.querySelector(".total-images");
-
-    // Limpiar elementos anteriores
-    modalImg.style.display = "none";
-    modalVideo.style.display = "none";
-    modalVideo.pause(); // Pausar cualquier video anterior
-
-    // Configurar según el tipo de media
-    if (mediaItem.type === "video") {
-      modalVideo.src = mediaItem.src;
-      modalVideo.style.display = "block";
-    } else {
-      modalImg.src = mediaItem.src;
-      modalImg.alt = mediaItem.alt;
-      modalImg.style.display = "block";
-    }
-
-    modalTitle.textContent = mediaItem.alt;
-    currentSpan.textContent = index + 1;
-    totalSpan.textContent = currentImages.length;
-
-    // 🔧 CENTRADO PERFECTO Y ZOOM REDUCIDO PARA MÓVIL
-    const isMobile = window.innerWidth <= 768;
-
-    // Animación de apertura
-    gsap.set(lightboxModal, {
-      display: "block",
-      // Asegurar centrado perfecto
-      justifyContent: "center",
-      alignItems: "center",
-    });
-
-    gsap.fromTo(
-      lightboxModal,
-      { opacity: 0 },
-      {
-        opacity: 1,
-        duration: 0.4,
-        ease: "power2.out",
-        onComplete: () => {
-          lightboxModal.classList.add("active");
-        },
-      }
-    );
-
-    // 📱 ZOOM REDUCIDO PARA MÓVIL - MÁS SUTIL
-    const startScale = isMobile ? 0.8 : 0.5; // Menos zoom en móvil
-    const backEase = isMobile ? "power2.out" : "back.out(1.7)"; // Ease más suave en móvil
-
-    gsap.fromTo(
-      modalImg,
-      {
-        scale: startScale,
-        opacity: 0,
-        // Centrado perfecto
-        x: 0,
-        y: 0,
-      },
-      {
-        scale: 1,
-        opacity: 1,
-        x: 0,
-        y: 0,
-        duration: isMobile ? 0.4 : 0.6, // Más rápido en móvil
-        ease: backEase,
-        delay: 0.1, // Delay reducido
-      }
-    );
-
-    document.body.style.overflow = "hidden";
-  }
-
-  // ===== AUTOPLAY =====
-
-  function startAutoplay() {
-    stopAutoplay();
-    autoplayInterval = setInterval(() => {
-      if (currentSlide >= totalSlides - 1) {
-        goToSlide(0);
-      } else {
-        nextSlide();
-      }
-    }, 5000);
-  }
-
-  function stopAutoplay() {
-    if (autoplayInterval) {
-      clearInterval(autoplayInterval);
-      autoplayInterval = null;
-    }
-  }
-
-  // ===== RESPONSIVE =====
-
-  function handleResize() {
-    const newSlidesToShow = getSlidesToShow();
-    if (newSlidesToShow !== slidesToShow) {
-      slidesToShow = newSlidesToShow;
-      totalSlides = Math.max(0, currentImages.length - slidesToShow + 1);
-      currentSlide = Math.min(currentSlide, totalSlides - 1);
-      updateCarouselPosition(false);
-      updateIndicators();
-      updateNavigationButtons();
-    }
-  }
-
-  // ===== EVENT LISTENERS =====
-
-  function initEventListeners() {
-    if (prevBtn) prevBtn.addEventListener("click", prevSlide);
-    if (nextBtn) nextBtn.addEventListener("click", nextSlide);
-
-    // Lightbox events
-    const closeBtn = lightboxModal?.querySelector(".modal-close");
-    const lightboxPrevBtn = lightboxModal?.querySelector(".modal-prev");
-    const lightboxNextBtn = lightboxModal?.querySelector(".modal-next");
-    const backdrop = lightboxModal?.querySelector(".modal-backdrop");
-
-    if (closeBtn) closeBtn.addEventListener("click", closeLightbox);
-    if (backdrop) backdrop.addEventListener("click", closeLightbox);
-    if (lightboxPrevBtn) lightboxPrevBtn.addEventListener("click", prevLightboxImage);
-    if (lightboxNextBtn) lightboxNextBtn.addEventListener("click", nextLightboxImage);
-
-    // Keyboard navigation
-    document.addEventListener("keydown", (e) => {
-      if (lightboxModal?.classList.contains("active")) {
-        if (e.key === "Escape") closeLightbox();
-        if (e.key === "ArrowLeft") prevLightboxImage();
-        if (e.key === "ArrowRight") nextLightboxImage();
-      } else {
-        if (e.key === "ArrowLeft") prevSlide();
-        if (e.key === "ArrowRight") nextSlide();
-      }
-    });
-
-    // Pause autoplay on hover
-    const carouselContainer = document.querySelector(".carousel-container");
-    if (carouselContainer) {
-      carouselContainer.addEventListener("mouseenter", stopAutoplay);
-      carouselContainer.addEventListener("mouseleave", startAutoplay);
-    }
-
-    // Resize handler
-    window.addEventListener("resize", debounce(handleResize, 250));
-  }
-
-  // ===== LIGHTBOX NAVIGATION =====
-
-  function closeLightbox() {
-    const modalImg = lightboxModal.querySelector(".modal-image");
-    const isMobile = window.innerWidth <= 768;
-
-    // 📱 CIERRE MÁS SUAVE EN MÓVIL
-    const endScale = isMobile ? 0.8 : 0.5;
-    const duration = isMobile ? 0.3 : 0.4;
-
-    gsap.to(modalImg, {
-      scale: endScale,
-      opacity: 0,
-      x: 0, // Mantener centrado
-      y: 0, // Mantener centrado
-      duration: duration,
-      ease: "power2.in",
-    });
-
-    gsap.to(lightboxModal, {
-      opacity: 0,
-      duration: duration,
-      ease: "power2.in",
-      onComplete: () => {
-        lightboxModal.classList.remove("active");
-        lightboxModal.style.display = "none";
-        document.body.style.overflow = "";
-      },
-    });
-  }
-
-  function nextLightboxImage() {
-    const currentIndex =
-      parseInt(lightboxModal.querySelector(".current-image").textContent) - 1;
-    if (currentIndex < currentImages.length - 1) {
-      openLightbox(currentIndex + 1);
-    }
-  }
-
-  function prevLightboxImage() {
-    const currentIndex =
-      parseInt(lightboxModal.querySelector(".current-image").textContent) - 1;
-    if (currentIndex > 0) {
-      openLightbox(currentIndex - 1);
-    }
-  }
-
-  // ===== INICIALIZACIÓN =====
-
-  function init() {
-    // Generar carrusel inicial con todos los medios
-    generateCarousel(getAllMedia());
-
-    // Inicializar componentes
-    initFilters();
-    initTouchEvents();
-    initEventListeners();
-
-    // Iniciar autoplay
-    setTimeout(startAutoplay, 2000);
-
-    console.log("🚀 Carrusel dinámico ultra moderno inicializado");
-  }
-
-  // Inicializar
-  init();
+  renderFilters();
+  renderGrid();
 }
 
 // ===== ANIMACIONES LOGO HACHA =====

@@ -324,69 +324,22 @@ body.loaded footer {
     </p>
   </div>
 
-  <!-- Filtros de categorías -->
-  <div class="gallery-filters">
-    <button class="filter-btn active" data-filter="all">Todas</button>
-    <button class="filter-btn" data-filter="hachas">Hachas</button>
-    <button class="filter-btn" data-filter="rage">Rage Room</button>
-    <button class="filter-btn" data-filter="ambiente">Ambiente</button>
+  <!-- Galería: se genera con JS desde content/site.json -->
+  <div class="hx-gallery" id="galeria">
+    <div class="hx-gallery__filters" role="group" aria-label="Filtrar galería"></div>
+    <ul class="hx-gallery__grid"></ul>
   </div>
 
-  <!-- Carrusel dinámico ultra moderno (se genera automáticamente) -->
-  <div class="carousel-container">
-    <div class="carousel-wrapper">
-      <button class="carousel-btn carousel-prev">
-        <i class="ri-arrow-left-line"></i>
-      </button>
-      
-      <div class="carousel-track-container">
-        <div class="carousel-track" id="carouselTrack">
-          <!-- Se genera dinámicamente con JavaScript -->
-        </div>
-      </div>
-      
-      <button class="carousel-btn carousel-next">
-        <i class="ri-arrow-right-line"></i>
-      </button>
-    </div>
-    
-    <!-- Indicadores -->
-    <div class="carousel-indicators" id="carouselIndicators">
-      <!-- Se generan dinámicamente -->
-    </div>
-  </div>
-
-  <!-- Lightbox Modal Ultra Moderno (se mantiene igual) -->
-  <div class="lightbox-modal" id="lightboxModal">
-    <div class="modal-backdrop"></div>
-    <div class="modal-content">
-      <button class="modal-close">
-        <i class="ri-close-line"></i>
-      </button>
-      <button class="modal-prev">
-        <i class="ri-arrow-left-line"></i>
-      </button>
-      <button class="modal-next">
-        <i class="ri-arrow-right-line"></i>
-      </button>
-      <div class="modal-image-container">
-        <img class="modal-image" src="" alt="" style="display: none;">
-        <video class="modal-video" controls style="display: none;">
-          <source src="" type="video/mp4">
-          Tu navegador no soporta la etiqueta de video.
-        </video>
-        <div class="modal-loader">
-          <div class="loader-ring"></div>
-        </div>
-      </div>
-      <div class="modal-info">
-        <h3 class="modal-title"></h3>
-        <div class="modal-counter">
-          <span class="current-image">1</span> / <span class="total-images">6</span>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- Visor a pantalla completa -->
+  <dialog class="hx-lightbox" aria-label="Galería a pantalla completa">
+    <div class="hx-lightbox__stage"></div>
+    <p class="hx-lightbox__caption"></p>
+    <span class="hx-lightbox__counter"></span>
+    <button class="hx-lightbox__btn hx-lightbox__close" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="hx-lightbox__btn hx-lightbox__full" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="hx-lightbox__btn hx-lightbox__prev" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="hx-lightbox__btn hx-lightbox__next" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </dialog>
 </section>
 
 <section class="section__container discover__container" id="Planes-para-hacer">
