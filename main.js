@@ -760,6 +760,14 @@ function initModernGallery() {
     lazyLoadVisibleMedia();
   }
 
+  function escAttr(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
   function createSlide(media, index) {
     const slide = document.createElement("div");
     slide.className = "carousel-slide";
@@ -772,7 +780,7 @@ function initModernGallery() {
       const posterSrc = media.poster || media.src.replace(".mp4", "-poster.jpg");
 
       slide.innerHTML = `
-        <video data-src="${media.src}" data-poster="${posterSrc}" class="lazy-video" preload="metadata" muted loop>
+        <video data-src="${escAttr(media.src)}" data-poster="${escAttr(posterSrc)}" class="lazy-video" preload="metadata" muted loop>
           Tu navegador no soporta videos.
         </video>
         <div class="video-play-icon">
@@ -794,7 +802,7 @@ function initModernGallery() {
         <div class="image-placeholder">
           <i class="ri-image-line"></i>
         </div>
-        <img data-src="${media.src}" alt="${media.alt}" class="lazy-image">
+        <img data-src="${escAttr(media.src)}" alt="${escAttr(media.alt)}" class="lazy-image">
         <div class="image-overlay">
           <div class="overlay-content">
             <i class="ri-eye-line"></i>

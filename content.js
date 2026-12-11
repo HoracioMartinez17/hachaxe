@@ -27,6 +27,11 @@
   const VERIFIED_ICON =
     '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 48 48"><g fill="none" stroke-linejoin="round" stroke-width="4"><path fill="#2F88FF" stroke="#000" d="M24 44C35.05 44 44 35.05 44 24S35.05 4 24 4 4 12.95 4 24s8.95 20 20 20Z"/><path stroke="#fff" stroke-linecap="round" d="M16 24L22 30L34 18"/></g></svg>';
 
+  function stars(r) {
+    const n = Math.round(Number(r.estrellas));
+    return Number.isFinite(n) && n >= 1 ? Math.min(5, n) : 5;
+  }
+
   const listTemplates = {
     "sobreNosotros.puntos": (p) => `
       <li>
@@ -53,11 +58,9 @@
       <div class="swiper-slide">
         <a href="${esc(safeUrl(data.resenas.enlace))}" target="_blank" rel="noopener">
           <div class="client__card gradient__box">
-            <div class="reseñas__content">
+            <div class="reseñas__content" data-stars="${"⭐".repeat(stars(r))}">
               <h4>${esc(r.nombre)} ${VERIFIED_ICON}</h4>
-              ${'<span><i class="ri-star-fill"></i></span>'.repeat(
-                Math.max(0, Math.min(5, Number(r.estrellas) || 5))
-              )}
+              ${'<span><i class="ri-star-fill"></i></span>'.repeat(stars(r))}
             </div>
             <p>${rich(r.texto)}</p>
           </div>
@@ -111,12 +114,20 @@
     }
   }
 
-  window.siteContentReady = fetch("content/site.json", { cache: "no-cache" })
+  // Si el JSON tarda más de 4 s, se cancela y la web arranca con el HTML original
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timeout = setTimeout(() => controller && controller.abort(), 4000);
+
+  window.siteContentReady = fetch("content/site.json", {
+    cache: "no-cache",
+    signal: controller ? controller.signal : undefined,
+  })
     .then((r) => {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     })
     .then((data) => {
+      clearTimeout(timeout);
       window.siteContent = data;
       const apply = () => render(data);
       if (document.readyState === "loading") {
