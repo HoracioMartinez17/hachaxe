@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Panel HachAxe</title>
+  <link rel="icon" href="../assets/NotoAxe.svg" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <!-- Login -->
+  <main id="login" class="login" hidden>
+    <form id="login-form" class="card login__card">
+      <h1>Hach<span>Axe</span></h1>
+      <p class="muted">Panel de administración</p>
+      <label>Usuario<input name="user" autocomplete="username" required /></label>
+      <label>Contraseña<input name="password" type="password" autocomplete="current-password" required /></label>
+      <button class="btn btn--primary" type="submit">Entrar</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </main>
+
+  <!-- Editor -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="topbar__brand">Hach<span>Axe</span> <small>panel</small></div>
+      <div class="topbar__actions">
+        <span id="status" class="status" aria-live="polite"></span>
+        <a class="btn" href="/" target="_blank" rel="noopener">Ver web</a>
+        <button id="save" class="btn btn--primary" disabled>Guardar cambios</button>
+        <button id="logout" class="btn btn--ghost" title="Cerrar sesión">Salir</button>
+      </div>
+    </header>
+    <nav id="nav" class="nav"></nav>
+    <main id="editor" class="editor"></main>
+  </div>
+
+  <div id="loading" class="loading">Cargando…</div>
+  <script src="admin.js"></script>
+</body>
+</html>
