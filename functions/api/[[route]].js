@@ -9,7 +9,7 @@
 //   GITHUB_BRANCH    opcional, por defecto "main"
 
 const CONTENT_PATH = "content/site.json";
-const SESSION_DAYS = 7;
+const SESSION_DAYS = 30;
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // Cloudflare Pages admite archivos de hasta 25 MiB
 const ALLOWED_TYPES = {
   "image/jpeg": "jpg",
