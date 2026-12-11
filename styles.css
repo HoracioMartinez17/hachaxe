@@ -3855,6 +3855,16 @@ a {
   from { opacity: 0; }
 }
 
+.hx-lightbox__inner {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+}
+
+.hx-lightbox__inner:fullscreen {
+  background: #000;
+}
+
 .hx-lightbox__stage {
   position: absolute;
   inset: 0;

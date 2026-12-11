@@ -703,17 +703,20 @@ function initModernGallery() {
   }
 
   dialog.addEventListener("close", () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     stage.replaceChildren();
     document.documentElement.classList.remove("hx-no-scroll");
   });
   dialog.querySelector(".hx-lightbox__close").addEventListener("click", close);
   dialog.querySelector(".hx-lightbox__prev").addEventListener("click", () => show(current - 1));
   dialog.querySelector(".hx-lightbox__next").addEventListener("click", () => show(current + 1));
+  // <dialog> no puede ir a pantalla completa: se usa el contenedor interior
+  const inner = dialog.querySelector(".hx-lightbox__inner");
   const fullBtn = dialog.querySelector(".hx-lightbox__full");
   if (!document.fullscreenEnabled) fullBtn.hidden = true;
   fullBtn.addEventListener("click", () => {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    else dialog.requestFullscreen().catch(() => {});
+    else inner.requestFullscreen().catch((err) => console.warn("Pantalla completa no disponible", err));
   });
   // clic fuera de la foto cierra
   dialog.addEventListener("click", (e) => {
@@ -721,9 +724,11 @@ function initModernGallery() {
       swiped = false;
       return;
     }
-    if (e.target === dialog || e.target === stage) close();
+    if (e.target === dialog || e.target === inner || e.target === stage) close();
   });
   dialog.addEventListener("keydown", (e) => {
+    // dejar que las flechas controlen el video cuando tiene el foco
+    if (e.target instanceof HTMLMediaElement) return;
     if (e.key === "ArrowRight") show(current + 1);
     if (e.key === "ArrowLeft") show(current - 1);
   });
